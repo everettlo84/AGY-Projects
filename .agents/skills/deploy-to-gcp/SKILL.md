@@ -2,10 +2,10 @@
 name: deploy-to-gcp
 description: >-
   Use this skill whenever the user asks to deploy, publish, update, roll back,
-  or debug a web app or service on Google Cloud Platform (Cloud Run or Firebase
-  Hosting) in project white-flame-462620-s6 (us-central1). Enforces staging-first
-  deployments to a -testing service and explicit user approval before updating
-  production.
+  or debug a public or private web app or service on Google Cloud Run in project
+  white-flame-462620-s6 (us-central1), including subdomain mapping on everettlo.com
+  and Native IAP protection. Enforces staging-first deployments to a -testing
+  service and explicit user approval before updating production.
 ---
 
 # Deploy to GCP (Staging-First Cloud Run Workflow)
@@ -52,7 +52,10 @@ Always validate leaf-level `gcloud` syntax with `gcloud help <leaf_command>` bef
      --region=us-central1 \
      --quiet
    ```
-   Include explicit `--memory`, `--cpu`, `--timeout`, `--set-env-vars`, or `--set-secrets` flags as required by the app. Ask the user before adding `--allow-unauthenticated` if the service is new and exposure level is unspecified.
+   Include explicit `--memory`, `--cpu`, `--timeout`, `--set-env-vars`, or `--set-secrets` (Secret Manager) flags as required by the app:
+   - **Public apps**: pass `--allow-unauthenticated` (ask the user first if exposure level is unspecified).
+   - **Private apps**: pass `--no-allow-unauthenticated --iap` (Cloud Run Native IAP), and grant `roles/iap.httpsResourceAccessor` to `everettqlo@gmail.com` (and any other explicitly requested Google accounts) after user approval for IAM changes.
+   - **Subdomains (`<app>.everettlo.com`)**: map the production service via Cloud Run Domain Mapping and add a `CNAME` record `<app>` → `ghs.googlehosted.com.` in DNS.
 
 ## Step 4: Verify Staging Health & Logs
 

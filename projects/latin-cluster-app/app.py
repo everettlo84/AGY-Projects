@@ -123,14 +123,17 @@ def identify_author_gemini(
             "Always spell 'Vergil' with an 'e'. Provide a confidence between 0.0 and 1.0 "
             "and a brief one-sentence stylistic rationale."
         )
-        config = genai_types.GenerateContentConfig(
-            system_instruction=system_instruction,
-            temperature=0.0,
-            max_output_tokens=256,
-            response_mime_type="application/json",
-            response_schema=schema,
-            safety_settings=safety_settings,
-        )
+        config_kwargs: Dict[str, Any] = {
+            "system_instruction": system_instruction,
+            "temperature": 0.0,
+            "max_output_tokens": 512,
+            "response_mime_type": "application/json",
+            "response_schema": schema,
+            "safety_settings": safety_settings,
+        }
+        if hasattr(genai_types, "ThinkingConfig"):
+            config_kwargs["thinking_config"] = genai_types.ThinkingConfig(thinking_budget=0)
+        config = genai_types.GenerateContentConfig(**config_kwargs)
         response = client.models.generate_content(
             model=model_endpoint,
             contents=f'Latin passage:\n"{text_input.strip()}"',
