@@ -1,0 +1,8 @@
+# Trained model binaries and local datasets stay in GCS (gs://ai_latin_data), not Git
+models/*.joblib
+data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
